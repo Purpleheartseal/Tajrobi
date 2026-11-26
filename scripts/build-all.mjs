@@ -1,0 +1,174 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { build } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+
+const BOOKS = [
+  { slug: 'phys10', short: 'فیزیک ۱۰', subject: 'فیزیک' },
+  { slug: 'phys11', short: 'فیزیک ۱۱', subject: 'فیزیک' },
+  { slug: 'phys12', short: 'فیزیک ۱۲', subject: 'فیزیک' },
+  { slug: 'chem10', short: 'شیمی ۱۰', subject: 'شیمی' },
+  { slug: 'chem11', short: 'شیمی ۱۱', subject: 'شیمی' },
+  { slug: 'chem12', short: 'شیمی ۱۲', subject: 'شیمی' },
+  { slug: 'math10', short: 'ریاضی ۱۰', subject: 'ریاضی' },
+  { slug: 'math11', short: 'ریاضی ۱۱', subject: 'ریاضی' },
+  { slug: 'math12', short: 'ریاضی ۱۲', subject: 'ریاضی' },
+];
+
+function createPortalBarSnippet(activeSlug) {
+  const pills = BOOKS.map((b) => {
+    const isActive = b.slug === activeSlug;
+    return `<a href="../${b.slug}/" class="tpb-pill${isActive ? ' tpb-active' : ''}">${b.short}</a>`;
+  }).join('');
+
+  return `
+<!-- Unified Tajrobi Portal Top Navigation Bar -->
+<style>
+  #tajrobi-portal-bar {
+    position: relative;
+    z-index: 60;
+    direction: rtl;
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    font-size: 12px;
+  }
+  #tajrobi-portal-bar .tpb-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #tajrobi-portal-bar .tpb-inner::-webkit-scrollbar { display: none; }
+  #tajrobi-portal-bar .tpb-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    background: rgba(99, 102, 241, 0.28);
+    border: 1px solid rgba(129, 140, 248, 0.55);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 9999px;
+    transition: background 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+  #tajrobi-portal-bar .tpb-home:hover {
+    background: rgba(99, 102, 241, 0.5);
+  }
+  #tajrobi-portal-bar .tpb-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(148, 163, 184, 0.28);
+    flex-shrink: 0;
+  }
+  #tajrobi-portal-bar .tpb-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #tajrobi-portal-bar .tpb-pill {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  #tajrobi-portal-bar .tpb-pill:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  #tajrobi-portal-bar .tpb-pill.tpb-active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #4f46e5, #06b6d4);
+    border-color: rgba(255, 255, 255, 0.25);
+    font-weight: 800;
+    box-shadow: 0 1px 6px rgba(79, 70, 229, 0.45);
+  }
+</style>
+<nav id="tajrobi-portal-bar" aria-label="ناوبری سایت جامع کنکور تجربی">
+  <div class="tpb-inner">
+    <a href="../../" class="tpb-home">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>سایت اصلی (۹ کتاب)</span>
+    </a>
+    <span class="tpb-sep"></span>
+    <div class="tpb-pills">${pills}</div>
+  </div>
+</nav>
+`;
+}
+
+async function main() {
+  const t0 = Date.now();
+  const distDir = path.resolve(rootDir, 'dist');
+  fs.rmSync(distDir, { recursive: true, force: true });
+
+  console.log('=== [1/10] Building Unified Portal Hub ===');
+  await build({
+    configFile: false,
+    root: rootDir,
+    base: './',
+    plugins: [react(), tailwindcss()],
+    build: {
+      outDir: distDir,
+      emptyOutDir: true,
+    },
+    logLevel: 'warn',
+  });
+
+  for (let i = 0; i < BOOKS.length; i++) {
+    const book = BOOKS[i];
+    const appDir = path.resolve(rootDir, 'apps', book.slug);
+    const outDir = path.resolve(distDir, 'books', book.slug);
+    if (!fs.existsSync(appDir)) {
+      throw new Error(`Missing sub-app directory: ${appDir}`);
+    }
+    console.log(`=== [${i + 2}/10] Building ${book.slug} (${book.short}) ===`);
+    await build({
+      configFile: false,
+      root: appDir,
+      base: './',
+      plugins: [react(), tailwindcss()],
+      build: {
+        outDir,
+        emptyOutDir: true,
+      },
+      logLevel: 'warn',
+    });
+
+    // Inject the unified portal top navigation bar cleanly right after <body...>
+    const htmlPath = path.join(outDir, 'index.html');
+    const html = fs.readFileSync(htmlPath, 'utf-8');
+    const injected = html.replace(/(<body[^>]*>)/i, `$1${createPortalBarSnippet(book.slug)}`);
+    fs.writeFileSync(htmlPath, injected, 'utf-8');
+  }
+
+  // Ensure .nojekyll exists at root of dist for GitHub Pages
+  fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
+
+  const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(`\n✓ Built Unified Portal + all ${BOOKS.length} interactive books into dist/ in ${elapsed}s!`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
