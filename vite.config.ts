@@ -23,7 +23,7 @@ function serveBuiltBooksInDev() {
     configureServer(server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) {
       server.middlewares.use((req, res, next) => {
         const urlPath = (req.url || '').split('?')[0];
-        if (!urlPath.startsWith('/books/')) return next();
+        if (!urlPath.startsWith('/books/') && !urlPath.startsWith('/labs/')) return next();
 
         let relPath = urlPath.replace(/^\/+/, '');
         let filePath = path.resolve(import.meta.dirname, 'dist', relPath);

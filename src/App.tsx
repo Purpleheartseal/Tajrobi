@@ -133,6 +133,9 @@ export default function App() {
       for (const b of catalog.books) {
         localStorage.setItem(`${b.storagePrefix}_dark_v1`, nextDark ? '1' : '0');
       }
+      localStorage.setItem('lab_physics_dark_v1', nextDark ? '1' : '0');
+      localStorage.setItem('lab_chemistry_dark_v1', nextDark ? '1' : '0');
+      localStorage.setItem('lab_math_dark_v1', nextDark ? '1' : '0');
     } catch {}
   };
 
@@ -390,6 +393,104 @@ export default function App() {
             )}
           </section>
         )}
+
+        {/* Free Lab Benches Showcase Section (Cross-Grade 10th-12th Sandboxes) */}
+        <section className="rounded-3xl border border-amber-200/80 dark:border-amber-800/50 bg-gradient-to-l from-amber-50/80 via-white to-indigo-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/50 p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/70 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>تجمیعی هر سه پایه (دهم + یازدهم + دوازدهم)</span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-1.5">
+                میز آزمایشگاه آزاد (ساخت و آزمایش بدون محدودیت)
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                مستقل از فصل و پایه، آزادانه مدار ببندید، مواد شیمیایی را تیتر و ترکیب کنید یا توابع و هندسه را زنده آزمایش کنید.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a
+              href="./labs/physics/"
+              className="group rounded-2xl border border-cyan-200/90 dark:border-cyan-800/70 bg-white dark:bg-slate-900/90 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-cyan-400 dark:hover:border-cyan-500 transition-all flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <Atom className="w-6 h-6" />
+                  </div>
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300">
+                    ۴ ایستگاه آزاد
+                  </span>
+                </div>
+                <h3 className="text-base font-black text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                  میز آزمایشگاه فیزیک
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-6">
+                  مدارساز واقعی MNA (مقاومت، خازن، دیود، AC/DC)، مکانیک و انرژی، اپتیک و فوتوالکتریک، شاره‌ها و گرماسنجی مخلوط‌ها.
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-cyan-700 dark:text-cyan-400">
+                <span>ورود به میز فیزیک (۱۰ تا ۱۲)</span>
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              </div>
+            </a>
+
+            <a
+              href="./labs/chemistry/"
+              className="group rounded-2xl border border-emerald-200/90 dark:border-emerald-800/70 bg-white dark:bg-slate-900/90 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition-all flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm">
+                    <FlaskConical className="w-6 h-6" />
+                  </div>
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+                    ۴ ایستگاه آزاد
+                  </span>
+                </div>
+                <h3 className="text-base font-black text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  میز آزمایشگاه شیمی
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-6">
+                  تیتراسیون بورتی و pH، انحلال‌پذیری با چراغ بونزن، استوکیومتری و گرماشیمی، سلول گالوانی/برقکافت، تعادل لوشاتلیه و اتم‌ساز.
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+                <span>ورود به میز شیمی (۱۰ تا ۱۲)</span>
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              </div>
+            </a>
+
+            <a
+              href="./labs/math/"
+              className="group rounded-2xl border border-violet-200/90 dark:border-violet-800/70 bg-white dark:bg-slate-900/90 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-violet-400 dark:hover:border-violet-500 transition-all flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <Sigma className="w-6 h-6" />
+                  </div>
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/70 text-violet-800 dark:text-violet-300">
+                    ۴ ایستگاه آزاد
+                  </span>
+                </div>
+                <h3 className="text-base font-black text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                  میز آزمایشگاه ریاضی
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-6">
+                  نمودارساز آزاد توابع با مشتق و حد زنده، هندسه تحلیلی و دایره مثلثاتی، دنباله و بهینه‌سازی هندسی، شبیه‌ساز مونت‌کارلو احتمال و آمار.
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-violet-700 dark:text-violet-400">
+                <span>ورود به میز ریاضی (۱۰ تا ۱۲)</span>
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              </div>
+            </a>
+          </div>
+        </section>
 
         {/* Subject Progress Summary Cards */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">

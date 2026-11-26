@@ -21,10 +21,25 @@ const BOOKS = [
   { slug: 'math12', short: 'ریاضی ۱۲', subject: 'ریاضی' },
 ];
 
-function createPortalBarSnippet(activeSlug) {
-  const pills = BOOKS.map((b) => {
-    const isActive = b.slug === activeSlug;
-    return `<a href="../${b.slug}/" class="tpb-pill${isActive ? ' tpb-active' : ''}">${b.short}</a>`;
+const LAB_BENCHES = [
+  { slug: 'physics', appDir: 'lab-physics', short: '⚡ میز فیزیک', color: 'cyan' },
+  { slug: 'chemistry', appDir: 'lab-chemistry', short: '🧪 میز شیمی', color: 'emerald' },
+  { slug: 'math', appDir: 'lab-math', short: '📐 میز ریاضی', color: 'violet' },
+];
+
+function createPortalBarSnippet(activeKey, isLab = false) {
+  const homeHref = '../../';
+  const bookPrefix = isLab ? '../../books/' : '../';
+  const labPrefix = isLab ? '../' : '../../labs/';
+
+  const labPills = LAB_BENCHES.map((l) => {
+    const isActive = isLab && l.slug === activeKey;
+    return `<a href="${labPrefix}${l.slug}/" class="tpb-lab${isActive ? ' tpb-lab-active' : ''}">${l.short}</a>`;
+  }).join('');
+
+  const bookPills = BOOKS.map((b) => {
+    const isActive = !isLab && b.slug === activeKey;
+    return `<a href="${bookPrefix}${b.slug}/" class="tpb-pill${isActive ? ' tpb-active' : ''}">${b.short}</a>`;
   }).join('');
 
   return `
@@ -63,7 +78,7 @@ function createPortalBarSnippet(activeSlug) {
     font-weight: 800;
     padding: 4px 11px;
     border-radius: 9999px;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: background 0.15s ease;
     white-space: nowrap;
   }
   #tajrobi-portal-bar .tpb-home:hover {
@@ -80,6 +95,27 @@ function createPortalBarSnippet(activeSlug) {
     align-items: center;
     gap: 5px;
     flex-shrink: 0;
+  }
+  #tajrobi-portal-bar .tpb-lab {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    text-decoration: none;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  #tajrobi-portal-bar .tpb-lab:hover {
+    color: #ffffff;
+    background: rgba(245, 158, 11, 0.35);
+  }
+  #tajrobi-portal-bar .tpb-lab.tpb-lab-active {
+    color: #0f172a;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 1px 8px rgba(245, 158, 11, 0.45);
   }
   #tajrobi-portal-bar .tpb-pill {
     color: #cbd5e1;
@@ -105,12 +141,14 @@ function createPortalBarSnippet(activeSlug) {
 </style>
 <nav id="tajrobi-portal-bar" aria-label="ناوبری سایت جامع کنکور تجربی">
   <div class="tpb-inner">
-    <a href="../../" class="tpb-home">
+    <a href="${homeHref}" class="tpb-home">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>سایت اصلی (۹ کتاب)</span>
+      <span>سایت اصلی</span>
     </a>
     <span class="tpb-sep"></span>
-    <div class="tpb-pills">${pills}</div>
+    <div class="tpb-pills">${labPills}</div>
+    <span class="tpb-sep"></span>
+    <div class="tpb-pills">${bookPills}</div>
   </div>
 </nav>
 `;
@@ -121,7 +159,9 @@ async function main() {
   const distDir = path.resolve(rootDir, 'dist');
   fs.rmSync(distDir, { recursive: true, force: true });
 
-  console.log('=== [1/10] Building Unified Portal Hub ===');
+  const totalTargets = 1 + BOOKS.length + LAB_BENCHES.length;
+
+  console.log(`=== [1/${totalTargets}] Building Unified Portal Hub ===`);
   await build({
     configFile: false,
     root: rootDir,
@@ -141,7 +181,7 @@ async function main() {
     if (!fs.existsSync(appDir)) {
       throw new Error(`Missing sub-app directory: ${appDir}`);
     }
-    console.log(`=== [${i + 2}/10] Building ${book.slug} (${book.short}) ===`);
+    console.log(`=== [${i + 2}/${totalTargets}] Building ${book.slug} (${book.short}) ===`);
     await build({
       configFile: false,
       root: appDir,
@@ -154,18 +194,42 @@ async function main() {
       logLevel: 'warn',
     });
 
-    // Inject the unified portal top navigation bar cleanly right after <body...>
     const htmlPath = path.join(outDir, 'index.html');
     const html = fs.readFileSync(htmlPath, 'utf-8');
-    const injected = html.replace(/(<body[^>]*>)/i, `$1${createPortalBarSnippet(book.slug)}`);
+    const injected = html.replace(/(<body[^>]*>)/i, `$1${createPortalBarSnippet(book.slug, false)}`);
     fs.writeFileSync(htmlPath, injected, 'utf-8');
   }
 
-  // Ensure .nojekyll exists at root of dist for GitHub Pages
+  for (let j = 0; j < LAB_BENCHES.length; j++) {
+    const lab = LAB_BENCHES[j];
+    const appDir = path.resolve(rootDir, 'apps', lab.appDir);
+    const outDir = path.resolve(distDir, 'labs', lab.slug);
+    if (!fs.existsSync(appDir)) {
+      throw new Error(`Missing lab bench directory: ${appDir}`);
+    }
+    console.log(`=== [${1 + BOOKS.length + j + 1}/${totalTargets}] Building labs/${lab.slug} (${lab.short}) ===`);
+    await build({
+      configFile: false,
+      root: appDir,
+      base: './',
+      plugins: [react(), tailwindcss()],
+      build: {
+        outDir,
+        emptyOutDir: true,
+      },
+      logLevel: 'warn',
+    });
+
+    const htmlPath = path.join(outDir, 'index.html');
+    const html = fs.readFileSync(htmlPath, 'utf-8');
+    const injected = html.replace(/(<body[^>]*>)/i, `$1${createPortalBarSnippet(lab.slug, true)}`);
+    fs.writeFileSync(htmlPath, injected, 'utf-8');
+  }
+
   fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
 
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`\n✓ Built Unified Portal + all ${BOOKS.length} interactive books into dist/ in ${elapsed}s!`);
+  console.log(`\n✓ Built Unified Portal + ${BOOKS.length} books + ${LAB_BENCHES.length} Free Lab Benches into dist/ in ${elapsed}s!`);
 }
 
 main().catch((err) => {
