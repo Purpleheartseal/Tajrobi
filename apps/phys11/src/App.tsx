@@ -25,6 +25,7 @@ import { ConceptNotes } from './components/ConceptNotes';
 import { PracticeSection } from './components/PracticeSection';
 import { FormulaSheetModal } from './components/FormulaSheetModal';
 import { DashboardHome } from './components/DashboardHome';
+import { CircuitStudio } from './components/CircuitStudio';
 import { RichMathText } from './components/MathTex';
 
 type ActiveTab = 'lab' | 'notes' | 'practice';
@@ -49,11 +50,12 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     try {
       const sub = new URLSearchParams(window.location.search).get('sub');
+      if (sub === 'circuit-builder') return 'circuit-builder';
       return sub && allSubsections.some((s) => s.id === sub) ? sub : null;
     } catch {
       return null;
     }
-  }); // null = Home dashboard
+  }); // null = Home dashboard, 'circuit-builder' = Free Circuit Studio
   const [activeTab, setActiveTab] = useState<ActiveTab>('lab');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [formulaModalOpen, setFormulaModalOpen] = useState(false);
@@ -91,11 +93,13 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId || selectedId === 'circuit-builder') return;
     setVisitedIds((prev) => {
       if (prev.includes(selectedId)) return prev;
       const next = [...prev, selectedId];
-      try { localStorage.setItem(STORAGE_VISITED, JSON.stringify(next)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_VISITED, JSON.stringify(next));
+      } catch {}
       return next;
     });
   }, [selectedId]);
@@ -212,6 +216,23 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => {
+                setSelectedId('circuit-builder');
+                setSidebarOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                selectedId === 'circuit-builder'
+                  ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white border-amber-500 shadow-sm'
+                  : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+              }`}
+            >
+              <CircuitBoard className="w-4 h-4" />
+              <span>مدارساز آزاد</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setFormulaModalOpen(true)}
               title="فرمول‌نامه جامع فیزیک یازدهم"
               aria-label="فرمول‌نامه جامع فیزیک یازدهم"
@@ -270,6 +291,46 @@ export default function App() {
           </div>
 
           <nav className="flex-1 overflow-y-auto p-3 space-y-2.5">
+            {/* Featured Free Circuit Builder Entry */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId('circuit-builder');
+                setSidebarOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-right transition-all cursor-pointer border ${
+                selectedId === 'circuit-builder'
+                  ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white border-amber-500 shadow-sm'
+                  : 'bg-gradient-to-l from-amber-50 to-orange-50/70 dark:from-amber-950/50 dark:to-orange-950/30 border-amber-200/80 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 hover:border-amber-400'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <CircuitBoard className="w-4 h-4 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-black truncate">آزمایشگاه آزاد مدارساز</div>
+                  <div
+                    className={`text-[10px] truncate ${
+                      selectedId === 'circuit-builder'
+                        ? 'text-amber-100'
+                        : 'text-amber-700/80 dark:text-amber-300/80'
+                    }`}
+                  >
+                    ساخت مدار با مقاومت، خازن، دیود و AC/DC
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${
+                  selectedId === 'circuit-builder'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-amber-200/80 dark:bg-amber-900 text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                آزاد
+              </span>
+            </button>
+
             {chaptersMeta.map((ch) => {
               const Icon = chapterIcon(ch.id);
               const items = filteredBySearch(ch.id);
@@ -353,8 +414,14 @@ export default function App() {
         </aside>
 
         {/* Main Content Canvas */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
-          {!currentSubsection || !currentChapter ? (
+        <main
+          className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 mx-auto w-full ${
+            selectedId === 'circuit-builder' ? 'max-w-[1320px]' : 'max-w-5xl'
+          }`}
+        >
+          {selectedId === 'circuit-builder' ? (
+            <CircuitStudio />
+          ) : !currentSubsection || !currentChapter ? (
             <DashboardHome
               chapters={chaptersMeta}
               subsections={allSubsections}
@@ -362,6 +429,11 @@ export default function App() {
               solvedQuestionIds={solvedIds}
               onSelectSubsection={handleSelectSubsection}
               onOpenFormulaSheet={() => setFormulaModalOpen(true)}
+              onOpenCircuitStudio={() => {
+                setSelectedId('circuit-builder');
+                setSidebarOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           ) : (
             <div className="space-y-5 pb-12">

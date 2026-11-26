@@ -589,7 +589,16 @@ export default function App() {
                   </div>
 
                   {/* Launch CTA */}
-                  <div className="mt-auto pt-1">
+                  <div className="mt-auto pt-1 space-y-2">
+                    {book.slug === 'phys11' && (
+                      <a
+                        href="./books/phys11/?sub=circuit-builder"
+                        className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black shadow-sm transition-all"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>آزمایشگاه آزاد مدارساز (ساخت مدار تعاملی)</span>
+                      </a>
+                    )}
                     <a
                       href={`./books/${book.slug}/`}
                       className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-white text-sm font-extrabold shadow-sm transition-all ${cfg.btn}`}
